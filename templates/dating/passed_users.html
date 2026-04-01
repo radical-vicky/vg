@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Passed Users{% endblock %}
+
+{% block extra_css %}
+<style>
+    .passed-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    .passed-header {
+        margin-bottom: 2rem;
+    }
+    
+    .passed-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .passed-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+    
+    .reset-section {
+        background: rgba(239,68,68,0.1);
+        border: 1px solid rgba(239,68,68,0.3);
+        border-radius: 16px;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .reset-text {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+    
+    .reset-btn {
+        background: rgba(239,68,68,0.2);
+        border: 1px solid rgba(239,68,68,0.5);
+        color: #ef4444;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .reset-btn:hover {
+        background: rgba(239,68,68,0.3);
+        transform: translateY(-2px);
+    }
+    
+    .users-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .user-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.3s;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .user-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-primary);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .user-image {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+    }
+    
+    .user-info {
+        padding: 1rem;
+    }
+    
+    .user-name {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .user-location {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+    }
+    
+    .empty-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-text {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="passed-container">
+    
+    <div class="passed-header">
+        <h1 class="passed-title">Passed Users</h1>
+        <p class="passed-subtitle">Users you've passed on. You can reset to see them again.</p>
+    </div>
+    
+    <div class="reset-section">
+        <div class="reset-text">
+            <strong>Reset Passes</strong><br>
+            This will remove all passed users from your history. They will reappear in your discovery feed.
+        </div>
+        <form method="post" action="{% url 'dating:reset_passes' %}">
+            {% csrf_token %}
+            <button type="submit" class="reset-btn" onclick="return confirm('Reset all passed users? They will appear in your discovery again.')">
+                Reset Passes
+            </button>
+        </form>
+    </div>
+    
+    {% if passed_users %}
+        <div class="users-grid">
+            {% for user in passed_users %}
+                <a href="{% url 'dating:profile' user.id %}" class="user-card">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" class="user-image" alt="{{ user.username }}">
+                    {% else %}
+                        <div class="user-image" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1e293b, #0f172a);">
+                            <span style="font-size: 3rem; color: var(--text-secondary);">{{ user.username|make_list|first|upper }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="user-info">
+                        <div class="user-name">{{ user.username }}{% if user.dating_profile.age %}, {{ user.dating_profile.age }}{% endif %}</div>
+                        <div class="user-location">{{ user.city|default:"Kenya" }}</div>
+                        {% if user.bio %}
+                            <div style="font-size: 0.7rem; color: var(--text-secondary); line-height: 1.4;">{{ user.bio|truncatewords:12 }}</div>
+                        {% endif %}
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3 class="empty-title">No passed users</h3>
+            <p class="empty-text">You haven't passed on anyone yet. Keep swiping!</p>
+            <a href="{% url 'dating:discover' %}" class="btn btn-primary">Back to Discovery</a>
+        </div>
+    {% endif %}
+    
+</div>
+{% endblock %}

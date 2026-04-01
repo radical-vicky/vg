@@ -1,0 +1,1163 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== GLOBAL ========== */
+    .profile-page {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+    
+    /* ========== ROW CONTAINERS ========== */
+    .row-section {
+        margin-bottom: 1.5rem;
+    }
+    
+    /* ========== ROW 1: PROFILE HEADER ========== */
+    .profile-row {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    /* Avatar Card */
+    .avatar-card {
+        flex: 0 0 280px;
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    
+    .avatar-card:hover {
+        border-color: var(--accent-primary);
+        transform: translateY(-2px);
+    }
+    
+    .avatar-wrapper {
+        position: relative;
+        cursor: pointer;
+        margin-bottom: 1rem;
+    }
+    
+    .avatar-image {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--accent-primary);
+        transition: all 0.3s;
+        background: linear-gradient(135deg, #3b82f6, #1e40af);
+    }
+    
+    .avatar-image:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 4px rgba(59,130,246,0.3);
+    }
+    
+    .avatar-placeholder {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #1e40af);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s;
+    }
+    
+    .avatar-placeholder:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 4px rgba(59,130,246,0.3);
+    }
+    
+    .avatar-upload-btn {
+        margin-top: 1rem;
+        padding: 0.5rem;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        cursor: pointer;
+        width: 100%;
+        color: var(--text-primary);
+        font-size: 0.8rem;
+        transition: all 0.2s;
+    }
+    
+    .avatar-upload-btn:hover {
+        background: var(--glass-highlight);
+        border-color: var(--accent-primary);
+    }
+    
+    /* Stats Card */
+    .stats-card {
+        display: flex;
+        justify-content: space-around;
+        margin: 1rem 0;
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--glass-border);
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+    
+    .stat-label {
+        font-size: 0.65rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Info Card */
+    .info-card {
+        flex: 1;
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+    }
+    
+    .info-card:hover {
+        border-color: var(--accent-primary);
+    }
+    
+    .profile-name {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    
+    .verified-badge {
+        background: var(--accent-primary);
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+    }
+    
+    .profile-location {
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+    }
+    
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin: 1rem 0;
+        padding: 1rem 0;
+        border-top: 1px solid var(--glass-border);
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .info-label {
+        color: var(--text-secondary);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .info-value {
+        font-weight: 500;
+        font-size: 0.85rem;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+    
+    .btn-primary, .btn-secondary {
+        padding: 0.6rem 1rem;
+        border-radius: 10px;
+        font-weight: 500;
+        font-size: 0.8rem;
+        cursor: pointer;
+        border: none;
+        text-align: center;
+        flex: 1;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary {
+        background: var(--accent-primary);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+        background: rgba(59,130,246,0.1);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(59,130,246,0.2);
+        transform: translateY(-2px);
+    }
+    
+    /* ========== ROW 2: MEDIA GALLERY ========== */
+    .media-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+    
+    .card-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--glass-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .card-title {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .upload-btn {
+        padding: 0.5rem 1rem;
+        background: var(--accent-primary);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.75rem;
+        font-weight: 500;
+        transition: all 0.2s;
+        color: white;
+    }
+    
+    .upload-btn:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+    }
+    
+    /* Media Grid */
+    .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .media-item {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 16px;
+        overflow: hidden;
+        cursor: pointer;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s;
+    }
+    
+    .media-item:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-primary);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .media-item img, .media-item video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .media-delete-btn {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: rgba(239,68,68,0.9);
+        border: none;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        transition: all 0.2s;
+        z-index: 10;
+    }
+    
+    .media-delete-btn:hover {
+        background: #dc2626;
+        transform: scale(1.1);
+    }
+    
+    .media-item:hover .media-delete-btn {
+        display: flex;
+    }
+    
+    .video-badge {
+        position: absolute;
+        bottom: 0.5rem;
+        right: 0.5rem;
+        background: rgba(0,0,0,0.7);
+        backdrop-filter: blur(4px);
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.6rem;
+        font-weight: 500;
+    }
+    
+    .empty-media {
+        padding: 3rem;
+        text-align: center;
+        color: var(--text-secondary);
+    }
+    
+    /* Upload Area */
+    .upload-area {
+        border: 2px dashed var(--glass-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        margin: 0 1.5rem 1.5rem 1.5rem;
+        transition: all 0.2s;
+        background: var(--bg-tertiary);
+    }
+    
+    .upload-area:hover {
+        border-color: var(--accent-primary);
+        background: rgba(59,130,246,0.05);
+    }
+    
+    /* ========== ROW 3: ABOUT & INTERESTS ========== */
+    .about-row {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .about-card, .interests-card {
+        flex: 1;
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+    }
+    
+    .about-card:hover, .interests-card:hover {
+        border-color: var(--accent-primary);
+    }
+    
+    .section-title {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .bio-text {
+        line-height: 1.6;
+        color: var(--text-secondary);
+    }
+    
+    .hobbies-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .hobby-tag {
+        background: rgba(59,130,246,0.1);
+        padding: 0.4rem 1rem;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        transition: all 0.2s;
+    }
+    
+    .hobby-tag:hover {
+        background: rgba(59,130,246,0.2);
+        transform: translateY(-2px);
+    }
+    
+    /* ========== ROW 4: SUGGESTED USERS ========== */
+    .suggestions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .user-card {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .user-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-primary);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .user-card-image {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+    }
+    
+    .user-card-info {
+        padding: 0.75rem;
+    }
+    
+    .user-card-name {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    
+    .user-card-location {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .user-card-btn {
+        width: 100%;
+        padding: 0.4rem;
+        background: var(--accent-primary);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .user-card-btn:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+    }
+    
+    /* ========== MODAL ========== */
+    .media-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.95);
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal-content {
+        position: relative;
+        max-width: 90vw;
+        max-height: 90vh;
+    }
+    
+    .modal-content img, .modal-content video {
+        max-width: 100%;
+        max-height: 90vh;
+        object-fit: contain;
+    }
+    
+    .modal-close {
+        position: absolute;
+        top: -40px;
+        right: 0;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 2rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .modal-close:hover {
+        transform: scale(1.1);
+    }
+    
+    .modal-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0,0,0,0.5);
+        border: none;
+        color: white;
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        border-radius: 50%;
+        font-size: 1.25rem;
+        transition: all 0.2s;
+    }
+    
+    .modal-nav:hover {
+        background: rgba(0,0,0,0.8);
+        transform: translateY(-50%) scale(1.1);
+    }
+    
+    .modal-prev { left: -50px; }
+    .modal-next { right: -50px; }
+    
+    .modal-counter {
+        position: absolute;
+        bottom: -30px;
+        right: 0;
+        color: white;
+        font-size: 0.75rem;
+        background: rgba(0,0,0,0.5);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+    }
+    
+    /* ========== MOBILE RESPONSIVE ========== */
+    @media (max-width: 768px) {
+        .profile-page {
+            padding: 1rem;
+        }
+        
+        .profile-row {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .avatar-card {
+            flex: auto;
+            padding: 1rem;
+        }
+        
+        .avatar-wrapper {
+            max-width: 160px;
+            margin: 0 auto 1rem auto;
+        }
+        
+        .avatar-image, .avatar-placeholder {
+            width: 160px;
+            height: 160px;
+        }
+        
+        .avatar-placeholder {
+            font-size: 2.5rem;
+        }
+        
+        .avatar-upload-btn {
+            max-width: 160px;
+            margin: 0.5rem auto 0 auto;
+        }
+        
+        .stats-card {
+            justify-content: space-around;
+            gap: 0.5rem;
+        }
+        
+        .stat-number {
+            font-size: 1rem;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .media-grid {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 0.75rem;
+            padding: 1rem;
+        }
+        
+        .upload-btn {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.7rem;
+        }
+        
+        .upload-area {
+            margin: 0 1rem 1rem 1rem;
+            padding: 1rem;
+        }
+        
+        .about-row {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .suggestions-grid {
+            grid-template-columns: 1fr;
+            padding: 1rem;
+        }
+        
+        .info-card, .about-card, .interests-card {
+            padding: 1rem;
+        }
+        
+        .profile-name {
+            font-size: 1.25rem;
+        }
+        
+        .card-header {
+            padding: 0.75rem 1rem;
+        }
+        
+        .modal-prev, .modal-next {
+            padding: 0.5rem 0.7rem;
+            font-size: 1rem;
+        }
+        
+        .modal-prev { left: 10px; }
+        .modal-next { right: 10px; }
+    }
+    
+    @media (max-width: 480px) {
+        .media-grid {
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        }
+        
+        .media-item {
+            border-radius: 12px;
+        }
+        
+        .stat-number {
+            font-size: 0.9rem;
+        }
+        
+        .stat-label {
+            font-size: 0.55rem;
+        }
+        
+        .info-label, .info-value {
+            font-size: 0.7rem;
+        }
+        
+        .btn-primary, .btn-secondary {
+            padding: 0.5rem;
+            font-size: 0.7rem;
+        }
+        
+        .user-card-name {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    
+    <!-- ========== ROW 1: PROFILE HEADER ========== -->
+    <div class="profile-row row-section">
+        <!-- Avatar Card -->
+        <div class="avatar-card">
+            <div class="avatar-wrapper" onclick="openMediaGallery(0)">
+                {% if primary_media %}
+                    <img src="{{ primary_media.file.url }}" class="avatar-image" id="profileAvatar" alt="{{ profile_user.username }}">
+                {% elif profile_user.avatar %}
+                    <img src="{{ profile_user.avatar.url }}" class="avatar-image" id="profileAvatar" alt="{{ profile_user.username }}">
+                {% else %}
+                    <div class="avatar-placeholder" id="profileAvatar">
+                        {{ profile_user.username|make_list|first|upper }}
+                    </div>
+                {% endif %}
+            </div>
+            {% if request.user == profile_user %}
+                <button class="avatar-upload-btn" onclick="document.getElementById('avatarInput').click()">Upload Photo</button>
+                <input type="file" id="avatarInput" style="display: none;" accept="image/*" onchange="uploadAvatar(this)">
+            {% endif %}
+            
+            <div class="stats-card">
+                <div class="stat-item">
+                    <div class="stat-number">{{ gallery_media|length }}</div>
+                    <div class="stat-label">Media</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ dating_profile.age|default:"?" }}</div>
+                    <div class="stat-label">Age</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ suggested_users|length }}</div>
+                    <div class="stat-label">Suggestions</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Info Card -->
+        <div class="info-card">
+            <div class="profile-name">
+                {{ profile_user.username }}
+                {% if profile_user.is_verified %}
+                    <span class="verified-badge">Verified</span>
+                {% endif %}
+            </div>
+            <div class="profile-location">{{ profile_user.city|default:"Kenya" }}</div>
+            
+            <div class="info-grid">
+                <div class="info-row">
+                    <span class="info-label">Phone</span>
+                    <span class="info-value">{{ profile_user.phone|default:"Not set" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Gender</span>
+                    <span class="info-value">{{ dating_profile.get_gender_display|default:"Not set" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Looking For</span>
+                    <span class="info-value">{{ dating_profile.get_looking_for_display|default:"Not set" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Interested In</span>
+                    <span class="info-value">{{ dating_profile.get_interested_in_display|default:"Everyone" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Occupation</span>
+                    <span class="info-value">{{ dating_profile.occupation|default:"Not set" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Education</span>
+                    <span class="info-value">{{ dating_profile.education|default:"Not set" }}</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                {% if request.user != profile_user %}
+                    <button class="btn-primary" onclick="startChat({{ profile_user.id }})">Send Message</button>
+                    {% if profile_user.phone %}
+                        <a href="tel:{{ profile_user.phone }}" class="btn-secondary" style="text-decoration: none;">Call</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'dating:edit_profile' %}" class="btn-primary" style="text-decoration: none;">Edit Profile</a>
+                {% endif %}
+                <button class="btn-secondary" onclick="history.back()">Back</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========== ROW 2: PHOTOS & VIDEOS ========== -->
+    <div class="media-card row-section">
+        <div class="card-header">
+            <span class="card-title">Photos & Videos</span>
+            {% if request.user == profile_user %}
+                <button class="upload-btn" onclick="document.getElementById('mediaInput').click()">+ Upload</button>
+                <input type="file" id="mediaInput" style="display: none;" accept="image/*,video/*" multiple onchange="uploadMedia(this)">
+            {% endif %}
+        </div>
+        
+        {% if gallery_media %}
+            <div class="media-grid" id="mediaGrid">
+                {% for media in gallery_media %}
+                    <div class="media-item" data-id="{{ media.id }}">
+                        {% if media.media_type == 'video' %}
+                            <video src="{{ media.file.url }}" preload="metadata" onclick="openMediaGallery({{ forloop.counter0 }})"></video>
+                            <div class="video-badge">VIDEO</div>
+                        {% else %}
+                            <img src="{{ media.file.url }}" onclick="openMediaGallery({{ forloop.counter0 }})" alt="Media {{ forloop.counter }}">
+                        {% endif %}
+                        {% if request.user == profile_user %}
+                            <button class="media-delete-btn" onclick="deleteMedia({{ media.id }}, event)">×</button>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-media">
+                No photos or videos yet
+                {% if request.user == profile_user %}
+                    <div style="margin-top: 1rem;">
+                        <button class="upload-btn" onclick="document.getElementById('mediaInput').click()">Upload your first photo</button>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+        
+        {% if request.user == profile_user and gallery_media %}
+            <div class="upload-area" onclick="document.getElementById('mediaInput').click()">
+                <span>Drag and drop or click to upload more photos and videos</span>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- ========== ROW 3: ABOUT & INTERESTS ========== -->
+    <div class="about-row row-section">
+        <div class="about-card">
+            <div class="section-title">About</div>
+            <div class="bio-text">
+                {% if profile_user.bio %}
+                    {{ profile_user.bio }}
+                {% else %}
+                    <span style="color: var(--text-secondary); font-style: italic;">No bio added yet.</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="interests-card">
+            <div class="section-title">Interests & Hobbies</div>
+            <div class="hobbies-container">
+                {% if dating_profile.hobbies %}
+                    {% for hobby in dating_profile.get_hobbies_list %}
+                        <span class="hobby-tag">{{ hobby }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span style="color: var(--text-secondary); font-style: italic;">No interests listed</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========== ROW 4: PEOPLE YOU CAN CHAT WITH ========== -->
+    <div class="media-card row-section">
+        <div class="card-header">
+            <span class="card-title">People You Can Chat With</span>
+            <span class="stat-label">{{ suggested_users|length }} suggestions</span>
+        </div>
+        
+        {% if suggested_users %}
+            <div class="suggestions-grid">
+                {% for user in suggested_users %}
+                    <div class="user-card" onclick="viewProfile({{ user.id }})">
+                        {% if user.gallery_media.first %}
+                            <img src="{{ user.gallery_media.first.file.url }}" class="user-card-image">
+                        {% elif user.avatar %}
+                            <img src="{{ user.avatar.url }}" class="user-card-image">
+                        {% else %}
+                            <div class="user-card-image" style="display: flex; align-items: center; justify-content: center;">
+                                <span style="font-size: 2rem; font-weight: 600;">{{ user.username|make_list|first|upper }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="user-card-info">
+                            <div class="user-card-name">{{ user.username }}{% if user.dating_profile.age %}, {{ user.dating_profile.age }}{% endif %}</div>
+                            <div class="user-card-location">{{ user.city|default:"Kenya" }}</div>
+                            <button class="user-card-btn" onclick="event.stopPropagation(); startChat({{ user.id }})">Send Message</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-media">No suggestions available. Check back later!</div>
+        {% endif %}
+    </div>
+    
+</div>
+
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Media items from database
+let mediaItems = [
+    {% for media in gallery_media %}
+        { id: {{ media.id }}, type: '{{ media.media_type }}', url: '{{ media.file.url }}' },
+    {% endfor %}
+];
+let currentIndex = 0;
+
+// ========== UPLOAD FUNCTIONS ==========
+function uploadAvatar(input) {
+    if (input.files && input.files[0]) {
+        const formData = new FormData();
+        formData.append('avatar', input.files[0]);
+        formData.append('upload_avatar', '1');
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        fetch('{% url "dating:edit_profile" %}', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData,
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.error || 'Upload failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Upload failed');
+        });
+    }
+}
+
+function uploadMedia(input) {
+    if (input.files && input.files.length > 0) {
+        const formData = new FormData();
+        for (let i = 0; i < input.files.length; i++) {
+            formData.append('media_files', input.files[i]);
+        }
+        formData.append('upload_media', '1');
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        fetch('{% url "dating:edit_profile" %}', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData,
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.error || 'Upload failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Upload failed');
+        });
+    }
+}
+
+// ========== DELETE MEDIA FUNCTION ==========
+function deleteMedia(mediaId, event) {
+    if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    }
+    
+    if (confirm('Delete this media?')) {
+        const formData = new FormData();
+        formData.append('delete_media', '1');
+        formData.append('media_id', mediaId);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        // Show loading state
+        const deleteBtn = event ? event.target : document.querySelector(`.media-item[data-id="${mediaId}"] .media-delete-btn`);
+        if (deleteBtn) {
+            deleteBtn.textContent = '...';
+            deleteBtn.disabled = true;
+        }
+        
+        fetch('{% url "dating:edit_profile" %}', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData,
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.error || 'Delete failed');
+                if (deleteBtn) {
+                    deleteBtn.textContent = '×';
+                    deleteBtn.disabled = false;
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Delete failed');
+            if (deleteBtn) {
+                deleteBtn.textContent = '×';
+                deleteBtn.disabled = false;
+            }
+        });
+    }
+}
+
+// ========== MEDIA GALLERY MODAL ==========
+function openMediaGallery(startIndex = 0) {
+    if (mediaItems.length === 0) {
+        if (document.getElementById('profileAvatar')) {
+            const avatarUrl = document.getElementById('profileAvatar').src;
+            if (avatarUrl && !avatarUrl.includes('blob')) {
+                const modal = document.createElement('div');
+                modal.className = 'media-modal';
+                const content = document.createElement('div');
+                content.className = 'modal-content';
+                const img = document.createElement('img');
+                img.src = avatarUrl;
+                const closeBtn = document.createElement('button');
+                closeBtn.textContent = '×';
+                closeBtn.className = 'modal-close';
+                closeBtn.onclick = () => modal.remove();
+                content.appendChild(img);
+                modal.appendChild(content);
+                modal.appendChild(closeBtn);
+                document.body.appendChild(modal);
+                modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+                return;
+            }
+        }
+        return;
+    }
+    
+    currentIndex = startIndex;
+    
+    const modal = document.createElement('div');
+    modal.className = 'media-modal';
+    
+    const content = document.createElement('div');
+    content.className = 'modal-content';
+    
+    function updateMedia() {
+        const media = mediaItems[currentIndex];
+        content.innerHTML = '';
+        if (media.type === 'video') {
+            const video = document.createElement('video');
+            video.src = media.url;
+            video.controls = true;
+            video.autoplay = true;
+            video.style.maxWidth = '100%';
+            video.style.maxHeight = '90vh';
+            content.appendChild(video);
+        } else {
+            const img = document.createElement('img');
+            img.src = media.url;
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '90vh';
+            content.appendChild(img);
+        }
+    }
+    
+    const closeBtn = document.createElement('button');
+    closeBtn.textContent = '×';
+    closeBtn.className = 'modal-close';
+    closeBtn.onclick = () => modal.remove();
+    
+    modal.appendChild(content);
+    modal.appendChild(closeBtn);
+    
+    if (mediaItems.length > 1) {
+        const prevBtn = document.createElement('button');
+        prevBtn.textContent = '‹';
+        prevBtn.className = 'modal-nav modal-prev';
+        prevBtn.onclick = () => {
+            currentIndex = (currentIndex - 1 + mediaItems.length) % mediaItems.length;
+            updateMedia();
+            updateCounter();
+        };
+        
+        const nextBtn = document.createElement('button');
+        nextBtn.textContent = '›';
+        nextBtn.className = 'modal-nav modal-next';
+        nextBtn.onclick = () => {
+            currentIndex = (currentIndex + 1) % mediaItems.length;
+            updateMedia();
+            updateCounter();
+        };
+        
+        const counter = document.createElement('div');
+        counter.className = 'modal-counter';
+        function updateCounter() { counter.textContent = `${currentIndex + 1} / ${mediaItems.length}`; }
+        
+        modal.appendChild(prevBtn);
+        modal.appendChild(nextBtn);
+        modal.appendChild(counter);
+        updateCounter();
+    }
+    
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    updateMedia();
+    
+    modal.onclick = (e) => { if (e.target === modal) { modal.remove(); document.body.style.overflow = ''; } };
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { modal.remove(); document.body.style.overflow = ''; }
+        else if (e.key === 'ArrowLeft' && mediaItems.length > 1) {
+            currentIndex = (currentIndex - 1 + mediaItems.length) % mediaItems.length;
+            updateMedia();
+            if (mediaItems.length > 1) updateCounter();
+        }
+        else if (e.key === 'ArrowRight' && mediaItems.length > 1) {
+            currentIndex = (currentIndex + 1) % mediaItems.length;
+            updateMedia();
+            if (mediaItems.length > 1) updateCounter();
+        }
+    });
+}
+
+// ========== CHAT FUNCTIONS ==========
+function startChat(userId) {
+    fetch('{% url "chat:start_chat" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(response => response.json())
+    .then(data => { 
+        if (data.room_id) {
+            window.location.href = '/chat/room/' + data.room_id + '/';
+        } else {
+            alert('Unable to start chat');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Unable to start chat');
+    });
+}
+
+function viewProfile(userId) { 
+    window.location.href = `/dating/profile/${userId}/`; 
+}
+</script>
+{% endblock %}

@@ -1,0 +1,439 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== BINANCE STYLE MESSAGES PAGE ========== */
+    .messages-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    /* Header Section */
+    .messages-header {
+        margin-bottom: 2rem;
+    }
+    
+    .messages-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    
+    .messages-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+    
+    /* Stats Cards */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1rem;
+        text-align: center;
+        transition: all 0.2s;
+    }
+    
+    .stat-card:hover {
+        border-color: var(--accent-primary);
+        transform: translateY(-2px);
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-primary);
+    }
+    
+    .stat-label {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 0.25rem;
+    }
+    
+    /* Chat List */
+    .chat-list {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+    
+    /* Chat Item */
+    .chat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        text-decoration: none;
+        color: inherit;
+        border-bottom: 1px solid var(--glass-border);
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    
+    .chat-item:last-child {
+        border-bottom: none;
+    }
+    
+    .chat-item:hover {
+        background: rgba(59,130,246,0.05);
+    }
+    
+    /* Avatar */
+    .chat-avatar {
+        position: relative;
+        flex-shrink: 0;
+    }
+    
+    .avatar-circle {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #1e40af);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    
+    .avatar-circle img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .avatar-initial {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: white;
+    }
+    
+    .online-dot {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        width: 12px;
+        height: 12px;
+        background: #10b981;
+        border-radius: 50%;
+        border: 2px solid var(--card-bg);
+    }
+    
+    /* Chat Content */
+    .chat-content {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .chat-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 0.25rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .chat-name {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .chat-time {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+    
+    .chat-preview {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .chat-message {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+    }
+    
+    /* Badge */
+    .unread-badge {
+        background: var(--accent-primary);
+        color: white;
+        border-radius: 20px;
+        padding: 0.125rem 0.5rem;
+        font-size: 0.7rem;
+        font-weight: 500;
+        min-width: 24px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1rem;
+        background: rgba(59,130,246,0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+    
+    .empty-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-text {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Loading Skeleton */
+    .skeleton {
+        background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--card-bg) 50%, var(--bg-tertiary) 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+        border-radius: 8px;
+    }
+    
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .messages-container {
+            padding: 1rem;
+        }
+        
+        .stats-row {
+            gap: 0.75rem;
+        }
+        
+        .stat-number {
+            font-size: 1.25rem;
+        }
+        
+        .chat-item {
+            padding: 0.875rem 1rem;
+        }
+        
+        .avatar-circle {
+            width: 48px;
+            height: 48px;
+        }
+        
+        .chat-name {
+            font-size: 0.9rem;
+        }
+        
+        .chat-message {
+            font-size: 0.8rem;
+        }
+        
+        .empty-state {
+            padding: 2rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+        
+        .stat-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+        }
+        
+        .stat-number {
+            font-size: 1.1rem;
+        }
+        
+        .chat-header-row {
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .chat-time {
+            white-space: normal;
+            font-size: 0.65rem;
+        }
+        
+        .chat-preview {
+            flex-wrap: wrap;
+        }
+        
+        .chat-message {
+            white-space: normal;
+            line-height: 1.4;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="messages-container">
+    
+    <!-- Header -->
+    <div class="messages-header">
+        <h1 class="messages-title">Messages</h1>
+        <p class="messages-subtitle">Connect with your matches and start meaningful conversations</p>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-number">{{ chats|length }}</div>
+            <div class="stat-label">Active Chats</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">
+                {% with total_unread=0 %}
+                    {% for chat in chats %}
+                        {% if chat.unread_count > 0 %}
+                            {{ chat.unread_count }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    {% endfor %}
+                {% endwith %}
+            </div>
+            <div class="stat-label">Unread</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ suggested_users_count|default:"0" }}</div>
+            <div class="stat-label">Suggestions</div>
+        </div>
+    </div>
+    
+    <!-- Chat List -->
+    {% if chats %}
+        <div class="chat-list">
+            {% for chat in chats %}
+                <a href="{% url 'chat:chat_room' chat.room.id %}" class="chat-item">
+                    <!-- Avatar -->
+                    <div class="chat-avatar">
+                        <div class="avatar-circle">
+                            {% if chat.other_user.avatar %}
+                                <img src="{{ chat.other_user.avatar.url }}" alt="{{ chat.other_user.username }}">
+                            {% else %}
+                                <span class="avatar-initial">{{ chat.other_user.username|make_list|first|upper }}</span>
+                            {% endif %}
+                        </div>
+                        <!-- Online indicator (optional) -->
+                        <div class="online-dot"></div>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="chat-content">
+                        <div class="chat-header-row">
+                            <span class="chat-name">{{ chat.other_user.username }}</span>
+                            {% if chat.last_message %}
+                                <span class="chat-time">{{ chat.last_message.created_at|timesince }} ago</span>
+                            {% endif %}
+                        </div>
+                        <div class="chat-preview">
+                            <div class="chat-message">
+                                {% if chat.last_message %}
+                                    {{ chat.last_message.content|truncatechars:60 }}
+                                {% else %}
+                                    <span style="font-style: italic;">No messages yet. Start the conversation!</span>
+                                {% endif %}
+                            </div>
+                            {% if chat.unread_count > 0 %}
+                                <span class="unread-badge">{{ chat.unread_count }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">
+                💬
+            </div>
+            <h3 class="empty-title">No messages yet</h3>
+            <p class="empty-text">Start connecting with people to see your conversations here.</p>
+            <a href="{% url 'dating:discover' %}" class="btn btn-primary">Start Discovering</a>
+        </div>
+    {% endif %}
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-hide success messages after 5 seconds
+setTimeout(function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        alert.style.transition = 'opacity 0.5s';
+        alert.style.opacity = '0';
+        setTimeout(() => alert.remove(), 500);
+    });
+}, 5000);
+
+// Add hover animation for chat items
+const chatItems = document.querySelectorAll('.chat-item');
+chatItems.forEach(item => {
+    item.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateX(4px)';
+    });
+    item.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateX(0)';
+    });
+});
+
+// Calculate total unread count
+function calculateUnreadCount() {
+    const badges = document.querySelectorAll('.unread-badge');
+    let total = 0;
+    badges.forEach(badge => {
+        total += parseInt(badge.textContent) || 0;
+    });
+    const unreadStat = document.querySelector('.stat-card:nth-child(2) .stat-number');
+    if (unreadStat) {
+        unreadStat.textContent = total;
+    }
+}
+
+calculateUnreadCount();
+</script>
+{% endblock %}

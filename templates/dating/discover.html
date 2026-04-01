@@ -1,0 +1,714 @@
+{% extends 'base.html' %}
+
+{% block title %}Discover{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== SNAPCHAT STYLE DISCOVER PAGE ========== */
+    .discover-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    /* Header Section */
+    .discover-header {
+        margin-bottom: 2rem;
+    }
+    
+    .discover-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #ffffff 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .discover-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+    
+    /* Stats Bar */
+    .stats-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .stat-badge {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 30px;
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .stat-number {
+        font-weight: 700;
+        color: var(--accent-primary);
+    }
+    
+    .stat-label {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+    
+    .stat-link {
+        background: rgba(59,130,246,0.1);
+        border: 1px solid var(--glass-border);
+        border-radius: 30px;
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        text-decoration: none;
+        color: var(--text-secondary);
+        transition: all 0.2s;
+    }
+    
+    .stat-link:hover {
+        background: rgba(59,130,246,0.2);
+        transform: translateY(-1px);
+    }
+    
+    /* Filter Bar */
+    .filter-bar {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+    }
+    
+    .filter-btn {
+        background: rgba(59,130,246,0.1);
+        border: 1px solid var(--glass-border);
+        border-radius: 30px;
+        padding: 0.5rem 1.25rem;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+    
+    .filter-btn.active {
+        background: var(--accent-primary);
+        border-color: var(--accent-primary);
+        color: white;
+    }
+    
+    .filter-btn:hover:not(.active) {
+        background: rgba(59,130,246,0.2);
+        transform: translateY(-1px);
+    }
+    
+    /* Profiles Grid */
+    .profiles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    /* Profile Card */
+    .profile-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.3s;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .profile-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-primary);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    /* Card Image */
+    .card-image {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        overflow: hidden;
+    }
+    
+    .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    
+    .profile-card:hover .card-image img {
+        transform: scale(1.05);
+    }
+    
+    .image-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .image-placeholder span {
+        font-size: 3rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+    
+    .verified-badge {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(4px);
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        font-weight: 500;
+    }
+    
+    .boosted-badge {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        font-weight: 500;
+    }
+    
+    /* Card Info */
+    .card-info {
+        padding: 1rem;
+    }
+    
+    .profile-name {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .profile-age {
+        font-weight: 400;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+    
+    .profile-location {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .profile-bio {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        line-height: 1.4;
+        margin-bottom: 0.75rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .interests {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .interest-tag {
+        background: rgba(59,130,246,0.1);
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        color: var(--text-secondary);
+    }
+    
+    /* Card Actions */
+    .card-actions {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0 1rem 1rem 1rem;
+    }
+    
+    .action-btn {
+        flex: 1;
+        padding: 0.5rem;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+        border: none;
+    }
+    
+    .btn-like {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+    }
+    
+    .btn-like:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+    }
+    
+    .btn-pass {
+        background: rgba(239,68,68,0.1);
+        border: 1px solid rgba(239,68,68,0.3);
+        color: #ef4444;
+    }
+    
+    .btn-pass:hover {
+        background: rgba(239,68,68,0.2);
+    }
+    
+    .btn-profile {
+        background: rgba(59,130,246,0.1);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+    }
+    
+    .btn-profile:hover {
+        background: rgba(59,130,246,0.2);
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+    }
+    
+    .empty-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-text {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Modal */
+    .match-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.8);
+        backdrop-filter: blur(8px);
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .match-modal-content {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        max-width: 400px;
+        width: 90%;
+        padding: 2rem;
+        text-align: center;
+        animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .modal-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--accent-primary);
+    }
+    
+    .modal-text {
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .modal-matched-name {
+        color: var(--accent-primary);
+        font-weight: 600;
+    }
+    
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .discover-container {
+            padding: 1rem;
+        }
+        
+        .discover-title {
+            font-size: 1.5rem;
+        }
+        
+        .profiles-grid {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        
+        .card-actions {
+            flex-direction: column;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .profiles-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-bar {
+            justify-content: center;
+        }
+        
+        .filter-bar {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="discover-container">
+    
+    <!-- Header -->
+    <div class="discover-header">
+        <h1 class="discover-title">Discover</h1>
+        <p class="discover-subtitle">Find your perfect match from our community</p>
+    </div>
+    
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stat-badge">
+            <span class="stat-number">{{ profiles|length }}</span>
+            <span class="stat-label">Available</span>
+        </div>
+        <div class="stat-badge">
+            <span class="stat-number">{{ liked_count|default:0 }}</span>
+            <span class="stat-label">Liked</span>
+        </div>
+        <div class="stat-badge">
+            <span class="stat-number">{{ passed_count|default:0 }}</span>
+            <span class="stat-label">Passed</span>
+        </div>
+        <a href="{% url 'dating:liked_users' %}" class="stat-link">View Liked</a>
+        <a href="{% url 'dating:passed_users' %}" class="stat-link">View Passed</a>
+        <a href="{% url 'dating:preferences' %}" class="stat-link">Adjust Preferences</a>
+    </div>
+    
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="recent">Recently Active</button>
+        <button class="filter-btn" data-filter="nearby">Nearby</button>
+        <button class="filter-btn" data-filter="boosted">Boosted</button>
+    </div>
+    
+    <!-- Profiles Grid -->
+    {% if profiles %}
+        <div class="profiles-grid" id="profilesGrid">
+            {% for profile in profiles %}
+                <div class="profile-card" data-user-id="{{ profile.id }}" data-city="{{ profile.city|lower }}" data-boosted="{{ profile.dating_profile.is_boosted|yesno:'true,false' }}">
+                    <!-- Card Image -->
+                    <div class="card-image" onclick="viewFullProfile({{ profile.id }})">
+                        {% if profile.avatar %}
+                            <img src="{{ profile.avatar.url }}" alt="{{ profile.username }}">
+                        {% else %}
+                            <div class="image-placeholder">
+                                <span>{{ profile.username|make_list|first|upper }}</span>
+                            </div>
+                        {% endif %}
+                        
+                        {% if profile.is_verified %}
+                            <div class="verified-badge">Verified</div>
+                        {% endif %}
+                        {% if profile.dating_profile.is_boosted %}
+                            <div class="boosted-badge">Boosted</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Card Info -->
+                    <div class="card-info">
+                        <div class="profile-name">
+                            {{ profile.username }}
+                            <span class="profile-age">{% if profile.dating_profile.age %}{{ profile.dating_profile.age }}{% endif %}</span>
+                        </div>
+                        <div class="profile-location">
+                            {{ profile.city|default:"Kenya" }}
+                        </div>
+                        {% if profile.bio %}
+                            <div class="profile-bio">{{ profile.bio|truncatewords:15 }}</div>
+                        {% endif %}
+                        {% if profile.dating_profile.hobbies %}
+                            <div class="interests">
+                                {% for hobby in profile.dating_profile.get_hobbies_list|slice:":3" %}
+                                    <span class="interest-tag">{{ hobby }}</span>
+                                {% endfor %}
+                                {% if profile.dating_profile.get_hobbies_list|length > 3 %}
+                                    <span class="interest-tag">+{{ profile.dating_profile.get_hobbies_list|length|add:"-3" }}</span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Card Actions -->
+                    <div class="card-actions">
+                        <button class="action-btn btn-like" onclick="likeUser({{ profile.id }}, event)">Like</button>
+                        <button class="action-btn btn-pass" onclick="passUser({{ profile.id }}, event)">Pass</button>
+                        <button class="action-btn btn-profile" onclick="viewFullProfile({{ profile.id }}, event)">Profile</button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <h3 class="empty-title">No profiles available</h3>
+            <p class="empty-text">We've run out of potential matches for now. Check back later or adjust your preferences.</p>
+            <div class="empty-buttons">
+                <a href="{% url 'dating:preferences' %}" class="btn btn-secondary">Adjust Preferences</a>
+                <a href="{% url 'dating:passed_users' %}" class="btn btn-primary">Review Passed Users</a>
+            </div>
+        </div>
+    {% endif %}
+    
+</div>
+
+<!-- Match Modal -->
+<div id="matchModal" class="match-modal" style="display: none;">
+    <div class="match-modal-content">
+        <h3 class="modal-title">It's a match!</h3>
+        <p class="modal-text">You and <strong id="matchedName" class="modal-matched-name"></strong> have liked each other.</p>
+        <p class="modal-text" style="font-size: 0.875rem;">Start a conversation now</p>
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeMatchModal()">Continue</button>
+            <a href="{% url 'chat:chat_list' %}" class="btn btn-primary" id="sendMessageBtn">Send Message</a>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentUserId = null;
+
+function viewFullProfile(userId, event) {
+    if (event) event.stopPropagation();
+    window.location.href = `/dating/profile/${userId}/`;
+}
+
+function likeUser(userId, event) {
+    event.stopPropagation();
+    const card = document.querySelector(`.profile-card[data-user-id="${userId}"]`);
+    const likeBtn = card.querySelector('.btn-like');
+    
+    likeBtn.textContent = 'Liking...';
+    likeBtn.disabled = true;
+    
+    fetch('{% url "dating:swipe" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({
+            'user_id': userId,
+            'type': 'like'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.is_match) {
+            currentUserId = userId;
+            document.getElementById('matchedName').textContent = data.matched_user;
+            document.getElementById('matchModal').style.display = 'flex';
+            
+            const sendBtn = document.getElementById('sendMessageBtn');
+            sendBtn.onclick = function() {
+                startChat(currentUserId);
+                return false;
+            };
+        }
+        
+        // Remove the card from grid
+        card.style.transition = 'all 0.3s ease';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.8)';
+        setTimeout(() => {
+            card.remove();
+            updateStats();
+        }, 300);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        likeBtn.textContent = 'Like';
+        likeBtn.disabled = false;
+        alert('Something went wrong. Please try again.');
+    });
+}
+
+function passUser(userId, event) {
+    event.stopPropagation();
+    const card = document.querySelector(`.profile-card[data-user-id="${userId}"]`);
+    const passBtn = card.querySelector('.btn-pass');
+    
+    passBtn.textContent = 'Passing...';
+    passBtn.disabled = true;
+    
+    fetch('{% url "dating:swipe" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({
+            'user_id': userId,
+            'type': 'nope'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Remove the card from grid
+        card.style.transition = 'all 0.3s ease';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.8)';
+        setTimeout(() => {
+            card.remove();
+            updateStats();
+            
+            // Check if no more profiles
+            const remainingCards = document.querySelectorAll('.profile-card');
+            if (remainingCards.length === 0) {
+                location.reload();
+            }
+        }, 300);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        passBtn.textContent = 'Pass';
+        passBtn.disabled = false;
+        alert('Something went wrong. Please try again.');
+    });
+}
+
+function startChat(userId) {
+    fetch('{% url "chat:start_chat" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.room_id) {
+            window.location.href = '/chat/room/' + data.room_id + '/';
+        }
+    });
+}
+
+function closeMatchModal() {
+    document.getElementById('matchModal').style.display = 'none';
+}
+
+function updateStats() {
+    const remainingCards = document.querySelectorAll('.profile-card').length;
+    const statBadges = document.querySelectorAll('.stat-badge');
+    if (statBadges[0]) {
+        statBadges[0].querySelector('.stat-number').textContent = remainingCards;
+    }
+}
+
+// Filter functionality
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const filter = this.dataset.filter;
+        const cards = document.querySelectorAll('.profile-card');
+        
+        cards.forEach(card => {
+            if (filter === 'all') {
+                card.style.display = 'block';
+            } else if (filter === 'boosted') {
+                const isBoosted = card.dataset.boosted === 'true';
+                card.style.display = isBoosted ? 'block' : 'none';
+            } else if (filter === 'recent') {
+                // Show all for now
+                card.style.display = 'block';
+            } else if (filter === 'nearby') {
+                // Show all for now
+                card.style.display = 'block';
+            }
+        });
+    });
+});
+
+// Auto-hide alerts
+setTimeout(function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        alert.style.transition = 'opacity 0.5s';
+        alert.style.opacity = '0';
+        setTimeout(() => alert.remove(), 500);
+    });
+}, 5000);
+</script>
+{% endblock %}

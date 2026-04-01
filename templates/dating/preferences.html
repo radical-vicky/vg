@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+
+{% block title %}Match Preferences{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== PREFERENCES PAGE ========== */
+    .preferences-page {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+    
+    /* ========== FORM CARD ========== */
+    .preferences-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        overflow: hidden;
+    }
+    
+    .card-header {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .card-title {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+        margin: 0;
+    }
+    
+    .card-description {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    /* ========== FORM SECTIONS ========== */
+    .form-section {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    .section-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+        color: var(--text-secondary);
+    }
+    
+    /* ========== FORM GRID ========== */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-group-full {
+        grid-column: span 2;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+    }
+    
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        background: var(--bg-tertiary);
+    }
+    
+    /* ========== RANGE INDICATOR ========== */
+    .range-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+    }
+    
+    /* ========== BUTTONS ========== */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    
+    .btn-primary, .btn-secondary {
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        font-weight: 500;
+        font-size: 0.875rem;
+        cursor: pointer;
+        border: none;
+        text-align: center;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary {
+        background: var(--accent-primary);
+        color: white;
+        flex: 1;
+    }
+    
+    .btn-primary:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+        background: rgba(59,130,246,0.1);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+        flex: 1;
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(59,130,246,0.2);
+        transform: translateY(-2px);
+    }
+    
+    /* ========== HELPER TEXT ========== */
+    .helper-text {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
+    }
+    
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+        .preferences-page {
+            padding: 1rem;
+        }
+        
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        
+        .form-group-full {
+            grid-column: span 1;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .card-header {
+            padding: 1rem;
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+    }
+    
+    /* ========== SLIDER STYLING (Optional) ========== */
+    input[type="range"] {
+        width: 100%;
+        height: 4px;
+        -webkit-appearance: none;
+        background: var(--glass-border);
+        border-radius: 2px;
+        outline: none;
+        margin: 1rem 0;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--accent-primary);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="preferences-page">
+    
+    <!-- Preferences Card -->
+    <div class="preferences-card">
+        <div class="card-header">
+            <h1 class="card-title">Match Preferences</h1>
+            <div class="card-description">Customize who you see and how you match</div>
+        </div>
+        
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <!-- Age Range Section -->
+                <div class="form-section">
+                    <div class="section-title">Age Range</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Minimum Age</label>
+                            <input type="number" name="age_min" class="form-control" value="{{ profile.age_min }}" min="18" max="100">
+                            <div class="helper-text">Youngest age you'd like to meet</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Maximum Age</label>
+                            <input type="number" name="age_max" class="form-control" value="{{ profile.age_max }}" min="18" max="100">
+                            <div class="helper-text">Oldest age you'd like to meet</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Distance Section -->
+                <div class="form-section">
+                    <div class="section-title">Distance</div>
+                    <div class="form-group">
+                        <label class="form-label">Maximum Distance (km)</label>
+                        <input type="number" name="distance_max" class="form-control" value="{{ profile.distance_max }}" min="1" max="500">
+                        <div class="helper-text">Show people within this distance from you</div>
+                    </div>
+                </div>
+                
+                <!-- Interested In Section -->
+                <div class="form-section">
+                    <div class="section-title">Interested In</div>
+                    <div class="form-group">
+                        <select name="interested_in" class="form-select">
+                            <option value="everyone" {% if profile.interested_in == 'everyone' %}selected{% endif %}>Everyone</option>
+                            <option value="men" {% if profile.interested_in == 'men' %}selected{% endif %}>Men</option>
+                            <option value="women" {% if profile.interested_in == 'women' %}selected{% endif %}>Women</option>
+                        </select>
+                        <div class="helper-text">Who would you like to see?</div>
+                    </div>
+                </div>
+                
+                <!-- Looking For Section -->
+                <div class="form-section">
+                    <div class="section-title">Looking For</div>
+                    <div class="form-group">
+                        <select name="looking_for" class="form-select">
+                            <option value="friendship" {% if profile.looking_for == 'friendship' %}selected{% endif %}>Friendship</option>
+                            <option value="casual" {% if profile.looking_for == 'casual' %}selected{% endif %}>Casual Dating</option>
+                            <option value="relationship" {% if profile.looking_for == 'relationship' %}selected{% endif %}>Serious Relationship</option>
+                            <option value="marriage" {% if profile.looking_for == 'marriage' %}selected{% endif %}>Marriage</option>
+                        </select>
+                        <div class="helper-text">What kind of connection are you seeking?</div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button type="submit" class="btn-primary">Save Preferences</button>
+                    <a href="{% url 'dating:discover' %}" class="btn-secondary">Back to Discovery</a>
+                </div>
+                
+            </form>
+        </div>
+    </div>
+    
+    <!-- Info Card (Optional) -->
+    <div style="margin-top: 1rem; text-align: center;">
+        <p style="color: var(--text-secondary); font-size: 0.75rem;">
+            These preferences help us find better matches for you. You can change them anytime.
+        </p>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-hide success messages after 3 seconds
+setTimeout(function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        alert.style.transition = 'opacity 0.5s';
+        alert.style.opacity = '0';
+        setTimeout(() => alert.remove(), 500);
+    });
+}, 3000);
+
+// Optional: Add age range validation
+const ageMin = document.querySelector('input[name="age_min"]');
+const ageMax = document.querySelector('input[name="age_max"]');
+
+if (ageMin && ageMax) {
+    ageMin.addEventListener('change', function() {
+        if (parseInt(this.value) > parseInt(ageMax.value)) {
+            ageMax.value = this.value;
+        }
+    });
+    
+    ageMax.addEventListener('change', function() {
+        if (parseInt(this.value) < parseInt(ageMin.value)) {
+            ageMin.value = this.value;
+        }
+    });
+}
+</script>
+{% endblock %}

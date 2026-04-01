@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block title %}Email Addresses{% endblock %}
+
+{% block extra_css %}
+<style>
+    .email-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    .email-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+    }
+    
+    .email-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #ffffff 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .email-subtitle {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .email-list {
+        margin: 1.5rem 0;
+    }
+    
+    .email-item {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    
+    .email-address {
+        font-weight: 500;
+    }
+    
+    .email-badge {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        margin-left: 0.5rem;
+    }
+    
+    .badge-primary {
+        background: var(--accent-primary);
+        color: white;
+    }
+    
+    .badge-secondary {
+        background: rgba(59,130,246,0.1);
+        color: var(--text-secondary);
+    }
+    
+    .btn-small {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.75rem;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary-small {
+        background: var(--accent-primary);
+        color: white;
+    }
+    
+    .btn-primary-small:hover {
+        background: var(--accent-hover);
+    }
+    
+    .btn-secondary-small {
+        background: rgba(59,130,246,0.1);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+    }
+    
+    .btn-secondary-small:hover {
+        background: rgba(59,130,246,0.2);
+    }
+    
+    .btn-danger-small {
+        background: rgba(239,68,68,0.1);
+        border: 1px solid rgba(239,68,68,0.3);
+        color: #ef4444;
+    }
+    
+    .btn-danger-small:hover {
+        background: rgba(239,68,68,0.2);
+    }
+    
+    .add-email-form {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--glass-border);
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+    }
+    
+    .errorlist {
+        color: #ef4444;
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+        list-style: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="email-container">
+    <div class="email-card">
+        <h1 class="email-title">Email Addresses</h1>
+        <p class="email-subtitle">Manage your email addresses for your account</p>
+        
+        <div class="email-list">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">Your Email Addresses</h3>
+            {% for email in user.emailaddress_set.all %}
+                <div class="email-item">
+                    <div>
+                        <span class="email-address">{{ email.email }}</span>
+                        {% if email.verified %}
+                            <span class="email-badge badge-primary">Verified</span>
+                        {% else %}
+                            <span class="email-badge badge-secondary">Unverified</span>
+                        {% endif %}
+                        {% if email.primary %}
+                            <span class="email-badge badge-secondary">Primary</span>
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        {% if not email.primary %}
+                            <form method="post" action="{% url 'account_email' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="email" value="{{ email.email }}">
+                                <button type="submit" name="action_primary" class="btn-small btn-secondary-small">Make Primary</button>
+                            </form>
+                        {% endif %}
+                        {% if not email.verified %}
+                            <form method="post" action="{% url 'account_email' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="email" value="{{ email.email }}">
+                                <button type="submit" name="action_send" class="btn-small btn-primary-small">Resend Verification</button>
+                            </form>
+                        {% endif %}
+                        {% if not email.primary %}
+                            <form method="post" action="{% url 'account_email' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="email" value="{{ email.email }}">
+                                <button type="submit" name="action_remove" class="btn-small btn-danger-small" onclick="return confirm('Remove this email address?')">Remove</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="add-email-form">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">Add Email Address</h3>
+            <form method="post" action="{% url 'account_email' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_email">Email Address</label>
+                    <input type="email" name="email" id="id_email" placeholder="Enter new email address" required>
+                    {% if form.email.errors %}
+                        <ul class="errorlist">
+                            {% for error in form.email.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                <button type="submit" name="action_add" class="btn-primary" style="width: 100%; padding: 0.75rem;">Add Email</button>
+            </form>
+        </div>
+        
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="{% url 'account_login' %}" class="btn-secondary" style="display: inline-block; padding: 0.75rem 1.5rem;">Back to Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

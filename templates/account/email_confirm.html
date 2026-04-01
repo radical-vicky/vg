@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Email{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        max-width: 500px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    .auth-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+    }
+    
+    .auth-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-align: center;
+        background: linear-gradient(135deg, #ffffff 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .auth-subtitle {
+        color: var(--text-secondary);
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .auth-button {
+        width: 100%;
+        padding: 0.75rem;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .auth-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    
+    .message-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .message-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #ffffff 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .message-text {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+    
+    .btn-primary {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+        color: white;
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    
+    .btn-secondary {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: rgba(59,130,246,0.1);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(59,130,246,0.2);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 1rem;
+    }
+    
+    .email-address {
+        color: var(--accent-primary);
+        font-weight: 600;
+        word-break: break-all;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    {% if confirmation %}
+        <!-- Valid confirmation link -->
+        <div class="auth-card">
+            <h1 class="auth-title">Confirm Email Address</h1>
+            <p class="auth-subtitle">
+                Please confirm that <span class="email-address">{{ confirmation.email_address.email }}</span> 
+                is your email address.
+            </p>
+            
+            <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+                {% csrf_token %}
+                <button type="submit" class="auth-button">Confirm Email</button>
+            </form>
+        </div>
+    {% else %}
+        <!-- Invalid or expired confirmation link -->
+        <div class="message-card">
+            <h1 class="message-title">Invalid Confirmation Link</h1>
+            <p class="message-text">
+                This email confirmation link is invalid or has already been used.
+            </p>
+            <div class="action-buttons">
+                <a href="{% url 'account_login' %}" class="btn-secondary">Sign In</a>
+                <a href="{% url 'account_email' %}" class="btn-primary">Request New Link</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

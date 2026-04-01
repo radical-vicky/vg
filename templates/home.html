@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Your Match{% endblock %}
+
+{% block content %}
+<div class="container" style="min-height: 80vh; display: flex; align-items: center;">
+    <div class="text-center" style="width: 100%;">
+        <h1 style="font-size: 3.5rem; font-weight: 700; margin-bottom: 1rem; background: linear-gradient(135deg, #ffffff 0%, #3b82f6 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">
+            Find your<br>perfect match
+        </h1>
+        <p style="font-size: 1.125rem; color: var(--text-secondary); margin-bottom: 2rem;">
+            Join <span style="color: var(--accent-primary); font-weight: 600;">{{ total_users }}</span> singles in Kenya. Meet meaningful connections through intelligent matching.
+        </p>
+        
+        {% if not user.is_authenticated %}
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{% url 'account_signup' %}" class="btn btn-primary">Create Account</a>
+                <a href="{% url 'account_login' %}" class="btn btn-secondary">Sign In</a>
+            </div>
+        {% else %}
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{% url 'dating:discover' %}" class="btn btn-primary">Start Discovering</a>
+                <a href="{% url 'dating:matches' %}" class="btn btn-secondary">View Matches</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container" style="margin-top: 4rem;">
+    <div class="text-center" style="margin-bottom: 3rem;">
+        <h2>How it works</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+        <div class="glass-card" style="padding: 2rem; text-align: center;">
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-bottom: 1rem;">01</div>
+            <h3 style="margin-bottom: 0.5rem;">Create profile</h3>
+            <p style="color: var(--text-secondary);">Tell us about yourself and what you're looking for</p>
+        </div>
+        <div class="glass-card" style="padding: 2rem; text-align: center;">
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-bottom: 1rem;">02</div>
+            <h3 style="margin-bottom: 0.5rem;">Discover</h3>
+            <p style="color: var(--text-secondary);">Browse through profiles that match your preferences</p>
+        </div>
+        <div class="glass-card" style="padding: 2rem; text-align: center;">
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-bottom: 1rem;">03</div>
+            <h3 style="margin-bottom: 0.5rem;">Connect</h3>
+            <p style="color: var(--text-secondary);">Chat with matches and build meaningful relationships</p>
+        </div>
+    </div>
+</div>
+
+<div class="container" style="margin-top: 4rem;">
+    <div class="text-center" style="margin-bottom: 2rem;">
+        <h2>Meet our community</h2>
+        <p style="color: var(--text-secondary);">Connect with singles from across Kenya</p>
+    </div>
+    
+    {% if recent_users %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+            {% for user_profile in recent_users %}
+                <a href="{% url 'dating:profile' user_profile.id %}" class="profile-card" style="text-decoration: none; color: inherit;">
+                    {% if user_profile.avatar %}
+                        <img src="{{ user_profile.avatar.url }}" class="profile-image" alt="{{ user_profile.username }}">
+                    {% else %}
+                        <div class="profile-image" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #3b82f6, #1e40af);">
+                            <span style="font-size: 3rem; font-weight: 600; color: white;">{{ user_profile.username|make_list|first|upper }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="profile-info">
+                        <div class="profile-name">{{ user_profile.username }}{% if user_profile.dating_profile.age %}, {{ user_profile.dating_profile.age }}{% endif %}</div>
+                        <div class="profile-detail">{{ user_profile.city|default:"Kenya" }}</div>
+                        {% if user_profile.bio %}
+                            <div class="profile-bio">{{ user_profile.bio|truncatewords:15 }}</div>
+                        {% endif %}
+                        {% if user_profile.dating_profile.hobbies %}
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                                {% for hobby in user_profile.dating_profile.get_hobbies_list|slice:":3" %}
+                                    <span class="tag">{{ hobby }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'dating:discover' %}" class="btn btn-secondary">View all profiles</a>
+        </div>
+    {% else %}
+        <div class="glass-card" style="padding: 3rem; text-align: center;">
+            <p style="margin-bottom: 1rem;">No users yet. Be the first to join!</p>
+            <a href="{% url 'account_signup' %}" class="btn btn-primary">Create Account</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

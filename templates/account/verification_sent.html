@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Verification Email Sent{% endblock %}
+
+{% block extra_css %}
+<style>
+    .message-container {
+        max-width: 500px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+    }
+    
+    .message-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .message-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #ffffff 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .message-text {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+    
+    .btn-primary {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+        color: white;
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    
+    .btn-secondary {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: rgba(59,130,246,0.1);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+        text-decoration: none;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(59,130,246,0.2);
+    }
+    
+    .resend-section {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--glass-border);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="message-container">
+    <div class="message-card">
+        <h1 class="message-title">Check Your Email</h1>
+        <p class="message-text">
+            We've sent a verification link to your email address.<br>
+            Please click the link to activate your account.
+        </p>
+        
+        <div class="resend-section">
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1rem;">
+                Didn't receive the email?
+            </p>
+            <a href="{% url 'account_email' %}" class="btn-secondary">Resend Verification Email</a>
+        </div>
+        
+        <div style="margin-top: 1rem;">
+            <a href="{% url 'account_login' %}" class="btn-primary">Return to Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
